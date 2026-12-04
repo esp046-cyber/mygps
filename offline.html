@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Offline Mode — My GPS Offline 2026</title>
+  <meta name="theme-color" content="#0f1d31">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #0b1626;
+      --surface: #13233a;
+      --border: #253d5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f7fb;
+        --surface: #ffffff;
+        --border: #d5e0ee;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --ok: #059669;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 10px; font-size: 1.5rem; }
+    p { margin: 0 0 20px; color: var(--muted); font-size: 1rem; }
+    .actions { display: flex; flex-direction: column; gap: 12px; }
+    a.btn, button.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #061321;
+    }
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="badge">● SATELLITE GPS WORKS OFFLINE</div>
+    <h1>You Are Currently Offline</h1>
+    <p>No internet connection was detected. Your iPhone's internal GPS chip still works with zero internet — return to the cached My GPS app to read your live coordinates and saved waypoints.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="./index.html">Open Cached My GPS App</a>
+      <button class="btn btn-secondary" type="button" onclick="window.location.reload()">Retry Connection</button>
+    </div>
+  </main>
+</body>
+</html>

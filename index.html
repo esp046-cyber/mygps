@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>My GPS Offline 2026 — Exact Satellite Location Without Internet</title>
+  <meta name="description" content="100% offline satellite GPS tracker, tactical radar, compass, waypoints, and GPX track recorder built for iPhone 8 Plus, iOS, Android, and Desktop.">
+  <meta name="author" content="esp046-cyber">
+  <link rel="canonical" href="https://esp046-cyber.github.io/mygps/">
+
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0f1d31" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- iOS / Apple Specific PWA Meta Tags (Optimized for iPhone 8 Plus & all iPhones) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My GPS">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+
+  <!-- Favicons -->
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://esp046-cyber.github.io/mygps/">
+  <meta property="og:title" content="My GPS Offline 2026 — Exact Satellite Location Without Internet">
+  <meta property="og:description" content="Track your exact hardware GPS coordinates, view an offline tactical radar, save waypoints, and export GPX tracks with zero internet connection.">
+  <meta property="og:image" content="https://esp046-cyber.github.io/mygps/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="My GPS Offline 2026 radar interface preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="My GPS Offline 2026">
+  <meta name="twitter:description" content="100% offline hardware GPS tracker PWA for iPhone, Android, and Desktop.">
+  <meta name="twitter:image" content="https://esp046-cyber.github.io/mygps/images/og-image.png">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top App Header -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-logo" src="./favicon.svg" alt="" width="34" height="34" aria-hidden="true">
+        <div class="brand-text">
+          <h1 class="brand-title">My GPS Offline</h1>
+          <span class="brand-sub">2026 Satellite GNSS</span>
+        </div>
+      </div>
+
+      <div class="header-status">
+        <div id="network-pill" class="status-pill status-cached" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="network-pill-text">Offline Ready</span>
+        </div>
+        <button id="btn-install-header" class="btn-icon hidden" type="button" aria-label="Install app to home screen" title="Install App">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Service Worker Update Banner -->
+  <div id="update-banner" class="banner banner-update hidden" role="alert">
+    <span>A newer version of My GPS Offline is cached and ready.</span>
+    <button id="btn-apply-update" class="btn btn-sm btn-primary" type="button">Update Now</button>
+  </div>
+
+  <!-- iPhone Safari Install Banner (Non-intrusive, dismissible) -->
+  <div id="ios-install-banner" class="banner banner-ios hidden" role="region" aria-label="Install on iPhone">
+    <div class="banner-body">
+      <strong>Install on iPhone for 100% Offline GPS:</strong>
+      Tap the Safari <strong>Share</strong> icon, then select <strong>Add to Home Screen</strong>.
+    </div>
+    <button id="btn-dismiss-ios" class="btn-icon btn-sm-icon" type="button" aria-label="Dismiss install tip">✕</button>
+  </div>
+
+  <!-- Active Waypoint Target Guidance Banner -->
+  <div id="target-banner" class="target-banner hidden" role="region" aria-label="Active waypoint guidance">
+    <div class="target-arrow-wrap" aria-hidden="true">
+      <svg id="target-arrow-svg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+        <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+      </svg>
+    </div>
+    <div class="target-info">
+      <div class="target-name" id="target-name">Target Waypoint</div>
+      <div class="target-metrics" id="target-metrics">— m • —°</div>
+    </div>
+    <button id="btn-clear-target" class="btn btn-sm btn-ghost" type="button" aria-label="Stop navigating to target">Stop</button>
+  </div>
+
+  <!-- Main Content -->
+  <main id="main-content" class="app-main" tabindex="-1">
+
+    <!-- VIEW 1: LIVE GPS & OFFLINE RADAR -->
+    <section id="view-gps" class="view active" role="tabpanel" aria-labelledby="tab-gps">
+      <!-- GPS Alert / Error Box -->
+      <div id="gps-error-box" class="alert-box hidden" role="alert">
+        <div class="alert-icon" aria-hidden="true">!</div>
+        <div class="alert-content">
+          <strong id="gps-error-title">GPS Signal Unavailable</strong>
+          <p id="gps-error-desc">Allow Location Access to read your internal GPS receiver.</p>
+        </div>
+        <button id="btn-retry-gps" class="btn btn-sm btn-primary" type="button">Retry</button>
+      </div>
+
+      <div class="cockpit-grid">
+        <!-- Left Column: Offline Tactical Radar -->
+        <article class="card radar-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Offline Tactical Radar</h2>
+              <p class="card-subtitle" id="radar-subtitle">Zero-internet satellite plot</p>
+            </div>
+            <div class="radar-controls">
+              <label class="sr-only" for="radar-range">Radar range scale</label>
+              <select id="radar-range" class="select-compact" aria-label="Radar range">
+                <option value="50">50 m</option>
+                <option value="200" selected>200 m</option>
+                <option value="1000">1 km</option>
+                <option value="5000">5 km</option>
+                <option value="20000">20 km</option>
+              </select>
+              <button id="btn-compass-perm" class="btn btn-sm btn-secondary" type="button" title="Enable hardware compass">
+                Compass
+              </button>
+            </div>
+          </div>
+
+          <div class="radar-stage">
+            <canvas id="radar-canvas" width="360" height="360" aria-label="Offline GPS radar showing your live position, accuracy radius, track breadcrumbs, and saved waypoints"></canvas>
+            <div class="radar-legend" aria-hidden="true">
+              <span><i class="dot dot-you"></i>You</span>
+              <span><i class="dot dot-track"></i>Track</span>
+              <span><i class="dot dot-wp"></i>Waypoint</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Column: Coordinates + Telemetry + Quick Actions -->
+        <div class="telemetry-stack">
+          <!-- Primary Coordinates Card -->
+          <article class="card coords-card">
+            <div class="card-header">
+              <div class="signal-badge-wrap">
+                <span id="gps-quality-badge" class="quality-badge quality-searching">
+                  <span class="pulse-ring" aria-hidden="true"></span>
+                  <span id="gps-quality-text">Acquiring Satellites…</span>
+                </span>
+              </div>
+              <div class="format-pills" role="group" aria-label="Coordinate format">
+                <button class="pill-btn active" type="button" data-coord-fmt="dd" aria-pressed="true">DD</button>
+                <button class="pill-btn" type="button" data-coord-fmt="dms" aria-pressed="false">DMS</button>
+                <button class="pill-btn" type="button" data-coord-fmt="utm" aria-pressed="false">UTM</button>
+              </div>
+            </div>
+
+            <div id="coords-display" class="coords-display" aria-live="polite">
+              <div class="coord-row">
+                <span class="coord-label" id="coord-label-1">LAT</span>
+                <output class="coord-value" id="coord-val-1">—.——————°</output>
+              </div>
+              <div class="coord-row">
+                <span class="coord-label" id="coord-label-2">LON</span>
+                <output class="coord-value" id="coord-val-2">—.——————°</output>
+              </div>
+            </div>
+
+            <div class="coords-meta">
+              <span id="last-fix-age">Waiting for first satellite fix…</span>
+              <span id="fix-source-tag">WGS84</span>
+            </div>
+
+            <div class="action-row">
+              <button id="btn-toggle-gps" class="btn btn-primary" type="button">
+                <span id="btn-toggle-gps-text">Pause GPS</span>
+              </button>
+              <button id="btn-copy-coords" class="btn btn-secondary" type="button" disabled>
+                Copy Coords
+              </button>
+              <button id="btn-quick-save-wp" class="btn btn-accent" type="button" disabled>
+                + Save Pin
+              </button>
+            </div>
+          </article>
+
+          <!-- 4-Tile Telemetry Grid -->
+          <div class="metrics-grid" aria-label="Live satellite telemetry">
+            <div class="metric-card">
+              <span class="metric-label">Accuracy</span>
+              <strong class="metric-value" id="metric-accuracy">—</strong>
+              <span class="metric-sub" id="metric-accuracy-note">Horizontal radius</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Altitude</span>
+              <strong class="metric-value" id="metric-altitude">—</strong>
+              <span class="metric-sub" id="metric-altitude-note">Above sea level</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Speed</span>
+              <strong class="metric-value" id="metric-speed">—</strong>
+              <span class="metric-sub" id="metric-speed-note">Ground velocity</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Heading</span>
+              <strong class="metric-value" id="metric-heading">—</strong>
+              <span class="metric-sub" id="metric-heading-note">Compass / Course</span>
+            </div>
+          </div>
+
+          <!-- Offline Quick Guidance Note -->
+          <div class="info-strip">
+            <span class="info-icon" aria-hidden="true">ℹ</span>
+            <span>iPhone GPS reads satellites directly — turn on <strong>Location Services</strong> and step near a window or outdoors for ±3–10 m accuracy with <strong>no internet</strong>.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SAVED WAYPOINTS -->
+    <section id="view-waypoints" class="view" role="tabpanel" aria-labelledby="tab-waypoints" hidden>
+      <div class="section-top">
+        <div>
+          <h2 class="section-title">Offline Waypoints</h2>
+          <p class="section-desc">Saved locally on your device. Navigate back to any pin without internet.</p>
+        </div>
+        <button id="btn-open-wp-modal" class="btn btn-primary" type="button">+ Save Current Location</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="sr-only" for="wp-search">Search waypoints</label>
+        <input id="wp-search" class="input" type="search" placeholder="Search saved waypoints…" autocomplete="off">
+        <button id="btn-export-wp-gpx" class="btn btn-secondary" type="button">Export GPX</button>
+      </div>
+
+      <div id="waypoints-list" class="item-list" aria-live="polite"></div>
+
+      <div id="waypoints-empty" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">📍</div>
+        <h3>No Saved Waypoints Yet</h3>
+        <p>Save your parked car, home, campsite, or emergency marker. Your coordinates stay stored offline on this device.</p>
+        <button id="btn-empty-save-wp" class="btn btn-primary" type="button">Save Current GPS Pin</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: OFFLINE TRACK RECORDER -->
+    <section id="view-tracks" class="view" role="tabpanel" aria-labelledby="tab-tracks" hidden>
+      <div class="section-top">
+        <div>
+          <h2 class="section-title">Offline Track Recorder</h2>
+          <p class="section-desc">Record routes completely offline and export standard GPX 1.1 files.</p>
+        </div>
+      </div>
+
+      <!-- Active Recorder Panel -->
+      <article class="card recorder-card">
+        <div class="recorder-header">
+          <div class="rec-status">
+            <span id="rec-dot" class="rec-dot" aria-hidden="true"></span>
+            <strong id="rec-state-label">Ready to Record</strong>
+          </div>
+          <span id="rec-points-count" class="chip">0 pts</span>
+        </div>
+
+        <div class="metrics-grid metrics-grid-compact">
+          <div class="metric-card">
+            <span class="metric-label">Distance</span>
+            <strong class="metric-value" id="rec-distance">0.00 km</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Duration</span>
+            <strong class="metric-value" id="rec-duration">00:00:00</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Avg Speed</span>
+            <strong class="metric-value" id="rec-avg-speed">0.0 km/h</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Max Speed</span>
+            <strong class="metric-value" id="rec-max-speed">0.0 km/h</strong>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-rec-start" class="btn btn-primary" type="button">Start Recording</button>
+          <button id="btn-rec-pause" class="btn btn-secondary hidden" type="button">Pause</button>
+          <button id="btn-rec-stop" class="btn btn-danger hidden" type="button">Stop &amp; Save</button>
+        </div>
+      </article>
+
+      <h3 class="subsection-title">Saved Offline Tracks</h3>
+      <div id="tracks-list" class="item-list" aria-live="polite"></div>
+
+      <div id="tracks-empty" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">🧭</div>
+        <h3>No Recorded Tracks Yet</h3>
+        <p>Tap <strong>Start Recording</strong> above while walking, hiking, or driving — works 100% offline with Airplane Mode on.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TOOLS & SETTINGS -->
+    <section id="view-settings" class="view" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="section-top">
+        <div>
+          <h2 class="section-title">Settings &amp; Offline Tools</h2>
+          <p class="section-desc">Configure units, display theme, backup data, and verify offline cache.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Display & Units -->
+        <article class="card">
+          <h3 class="card-title">Display &amp; Measurement</h3>
+
+          <div class="setting-row">
+            <div>
+              <label for="setting-theme" class="setting-label">Appearance Theme</label>
+              <p class="setting-help">Follows device dark/light mode by default.</p>
+            </div>
+            <select id="setting-theme" class="select">
+              <option value="system">System</option>
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <label for="setting-units" class="setting-label">Unit System</label>
+              <p class="setting-help">Controls speed, altitude, and distance displays.</p>
+            </div>
+            <select id="setting-units" class="select">
+              <option value="metric">Metric (m, km, km/h)</option>
+              <option value="imperial">Imperial (ft, mi, mph)</option>
+              <option value="nautical">Nautical (m, NM, kn)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <label for="setting-accuracy-filter" class="setting-label">Strict Accuracy Filter</label>
+              <p class="setting-help">Ignore noisy track points worse than ±65 m.</p>
+            </div>
+            <input id="setting-accuracy-filter" class="toggle" type="checkbox" checked>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <label for="setting-wakelock" class="setting-label">Keep Screen Awake</label>
+              <p class="setting-help">Prevents auto-lock while tracking (supported browsers).</p>
+            </div>
+            <input id="setting-wakelock" class="toggle" type="checkbox">
+          </div>
+        </article>
+
+        <!-- Offline Distance & Bearing Calculator -->
+        <article class="card">
+          <h3 class="card-title">Offline Distance &amp; Bearing Calculator</h3>
+          <p class="card-subtitle">Compute exact Haversine distance &amp; compass bearing from your live GPS to any coordinate — no internet needed.</p>
+          <form id="calc-form" class="stack-form">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="calc-lat">Target Latitude</label>
+                <input id="calc-lat" class="input" type="number" step="any" min="-90" max="90" placeholder="e.g. 14.5995" required>
+              </div>
+              <div class="field">
+                <label for="calc-lon">Target Longitude</label>
+                <input id="calc-lon" class="input" type="number" step="any" min="-180" max="180" placeholder="e.g. 120.9842" required>
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" type="submit">Calculate Offline</button>
+              <button id="btn-calc-pin" class="btn btn-secondary" type="button">Save as Waypoint</button>
+            </div>
+            <div id="calc-result" class="calc-result hidden" aria-live="polite"></div>
+          </form>
+        </article>
+
+        <!-- Backup & Offline Diagnostics -->
+        <article class="card">
+          <h3 class="card-title">Offline Cache &amp; Backup</h3>
+          <dl class="diag-list">
+            <div>
+              <dt>Service Worker</dt>
+              <dd id="diag-sw">Checking…</dd>
+            </div>
+            <div>
+              <dt>Cached App Files</dt>
+              <dd id="diag-cache">Checking…</dd>
+            </div>
+            <div>
+              <dt>PWA Install Mode</dt>
+              <dd id="diag-standalone">Checking…</dd>
+            </div>
+            <div>
+              <dt>Stored Data</dt>
+              <dd id="diag-storage">0 waypoints • 0 tracks</dd>
+            </div>
+          </dl>
+
+          <div class="action-row wrap">
+            <button id="btn-export-json" class="btn btn-secondary" type="button">Export JSON Backup</button>
+            <label class="btn btn-secondary file-btn">
+              Import Backup
+              <input id="input-import-json" type="file" accept="application/json,.json" hidden>
+            </label>
+            <button id="btn-check-update" class="btn btn-ghost" type="button">Check Update</button>
+          </div>
+        </article>
+
+        <!-- iPhone 8 Plus Offline Setup Guide -->
+        <article class="card">
+          <h3 class="card-title">iPhone 8 Plus Offline Setup</h3>
+          <ol class="guide-steps">
+            <li>Open <strong>https://esp046-cyber.github.io/mygps/</strong> once in <strong>Safari</strong> while online so all offline files cache automatically.</li>
+            <li>Tap Safari's <strong>Share</strong> button → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+            <li>Open <strong>Settings → Privacy &amp; Security → Location Services</strong> and ensure Location Services is <strong>ON</strong> (Safari Websites set to <em>While Using the App</em> + <em>Precise Location</em>).</li>
+            <li>Launch <strong>My GPS</strong> from your Home Screen anytime — even in <strong>Airplane Mode</strong> or with zero mobile data.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Navigation (Mobile-First, Native Feel) -->
+  <nav class="bottom-nav" role="tablist" aria-label="Primary Navigation">
+    <button id="tab-gps" class="nav-tab active" type="button" role="tab" aria-selected="true" aria-controls="view-gps" data-view="gps">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span>GPS</span>
+    </button>
+    <button id="tab-waypoints" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="view-waypoints" data-view="waypoints">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Waypoints</span>
+    </button>
+    <button id="tab-tracks" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="view-tracks" data-view="tracks">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Tracks</span>
+    </button>
+    <button id="tab-settings" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="view-settings" data-view="settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Save Waypoint Modal Dialog -->
+  <dialog id="wp-dialog" class="modal" aria-labelledby="wp-dialog-title">
+    <form id="wp-form" method="dialog" class="modal-content">
+      <div class="modal-header">
+        <h2 id="wp-dialog-title">Save Offline Waypoint</h2>
+        <button id="btn-close-wp-modal" class="btn-icon btn-sm-icon" type="button" aria-label="Close dialog">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="wp-name">Waypoint Name</label>
+        <input id="wp-name" class="input" type="text" maxlength="60" placeholder="e.g. Parked Car, Base Camp, Home" required>
+      </div>
+
+      <div class="field">
+        <label for="wp-category">Category</label>
+        <select id="wp-category" class="select">
+          <option value="Pin">📍 General Pin</option>
+          <option value="Car">🚗 Parked Vehicle</option>
+          <option value="Home">🏠 Home / Shelter</option>
+          <option value="Camp">⛺ Camp / Trailhead</option>
+          <option value="Emergency">🆘 Emergency Point</option>
+        </select>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label for="wp-lat">Latitude</label>
+          <input id="wp-lat" class="input" type="number" step="any" min="-90" max="90" required>
+        </div>
+        <div class="field">
+          <label for="wp-lon">Longitude</label>
+          <input id="wp-lon" class="input" type="number" step="any" min="-180" max="180" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="wp-note">Notes (optional)</label>
+        <input id="wp-note" class="input" type="text" maxlength="140" placeholder="Landmark, floor, or reminder">
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-cancel-wp" class="btn btn-secondary" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Offline</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
